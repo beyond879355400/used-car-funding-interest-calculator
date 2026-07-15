@@ -24,14 +24,15 @@
       </div>
       <div class="header-actions">
         <a
-          class="icon-button"
+          class="header-command"
           href="./assets/funding-interest-model.xlsx"
           download
-          title="下载 Excel 模板"
+          title="下载可离线填写的 Excel 测算模板"
           aria-label="下载 Excel 模板"
-        ><i data-lucide="file-spreadsheet"></i></a>
-        <button class="icon-button" id="helpButton" type="button" title="测算口径" aria-label="查看测算口径">
+        ><i data-lucide="file-spreadsheet"></i><span>Excel 模板</span></a>
+        <button class="header-command" id="helpButton" type="button" title="查看完整操作说明和测算口径" aria-label="查看使用说明">
           <i data-lucide="circle-help"></i>
+          <span>使用说明</span>
         </button>
       </div>
     </header>
@@ -43,8 +44,9 @@
             <span class="eyebrow">参数</span>
             <h2 id="parameterTitle">测算参数</h2>
           </div>
-          <button class="icon-button subtle" id="resetParametersButton" type="button" title="恢复默认参数" aria-label="恢复默认参数">
+          <button class="secondary-button compact-command" id="resetParametersButton" type="button" title="只恢复测算参数，不删除明细数据" aria-label="恢复默认测算参数">
             <i data-lucide="rotate-ccw"></i>
+            <span>恢复默认参数</span>
           </button>
         </div>
         <div class="parameter-grid">
@@ -73,6 +75,24 @@
             <div class="input-suffix"><input id="tolerance" type="number" min="0" step="0.01" /><span>元</span></div>
           </label>
         </div>
+      </section>
+
+      <section class="quick-guide-band" aria-labelledby="quickGuideTitle">
+        <div class="quick-guide-heading">
+          <div>
+            <span class="eyebrow">操作</span>
+            <h2 id="quickGuideTitle">快速上手</h2>
+          </div>
+          <button class="text-button" id="inlineHelpButton" type="button" title="打开完整操作说明">
+            <i data-lucide="book-open-text"></i><span>查看完整说明</span>
+          </button>
+        </div>
+        <ol class="quick-steps">
+          <li><span class="step-number">1</span><div><strong>设置测算口径</strong><p>确认截止日、本期开始日、年化资金成本率和计息基数。</p></div></li>
+          <li><span class="step-number">2</span><div><strong>选择资金类别</strong><p>按竞拍保证金、过户保证金或采购待售分别录入。</p></div></li>
+          <li><span class="step-number">3</span><div><strong>新增并保存记录</strong><p>填写实际收付款日期和金额，开启“纳入测算”后保存。</p></div></li>
+          <li><span class="step-number">4</span><div><strong>检查并备份</strong><p>先处理“数据检查”，再导出 JSON 备份或 CSV 明细。</p></div></li>
+        </ol>
       </section>
 
       <section class="summary-section" aria-labelledby="summaryTitle">
@@ -129,10 +149,10 @@
 
       <section class="workspace-section" aria-labelledby="workspaceTitle">
         <div class="tab-row" role="tablist" aria-label="资金类别">
-          <button class="tab-button active" type="button" role="tab" data-tab="auction" aria-selected="true">竞拍保证金 <span id="auctionCount">0</span></button>
-          <button class="tab-button" type="button" role="tab" data-tab="transfer" aria-selected="false">过户保证金 <span id="transferCount">0</span></button>
-          <button class="tab-button" type="button" role="tab" data-tab="inventory" aria-selected="false">采购待售 <span id="inventoryCount">0</span></button>
-          <button class="tab-button" type="button" role="tab" data-tab="checks" aria-selected="false">数据检查 <span id="checkCount">0</span></button>
+          <button class="tab-button active" type="button" role="tab" data-tab="auction" aria-selected="true" title="录入支付给竞拍平台及收到下游的竞拍保证金">竞拍保证金 <span id="auctionCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="transfer" aria-selected="false" title="录入上下游过户保证金的支付、收取和退回">过户保证金 <span id="transferCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="inventory" aria-selected="false" title="录入已采购车辆的上游付款和下游收款">采购待售 <span id="inventoryCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="checks" aria-selected="false" title="查看缺失字段、日期顺序和金额不一致问题">数据检查 <span id="checkCount">0</span></button>
         </div>
 
         <div class="workspace-toolbar">
@@ -141,10 +161,10 @@
             <h2 id="workspaceTitle">竞拍保证金</h2>
           </div>
           <div class="toolbar-actions">
-            <button class="secondary-button" id="importButton" type="button"><i data-lucide="upload"></i><span>导入 JSON</span></button>
-            <button class="secondary-button" id="exportButton" type="button"><i data-lucide="download"></i><span>导出 JSON</span></button>
-            <button class="secondary-button" id="exportCsvButton" type="button"><i data-lucide="file-down"></i><span>导出 CSV</span></button>
-            <button class="primary-button" id="addRecordButton" type="button"><i data-lucide="plus"></i><span>新增记录</span></button>
+            <button class="secondary-button" id="importButton" type="button" title="导入此前导出的 JSON 备份；确认后会替换当前全部数据" aria-label="导入 JSON 备份"><i data-lucide="upload"></i><span>导入 JSON</span></button>
+            <button class="secondary-button" id="exportButton" type="button" title="导出全部参数和三类明细，用于备份或换浏览器恢复" aria-label="导出全部数据为 JSON"><i data-lucide="download"></i><span>导出 JSON</span></button>
+            <button class="secondary-button" id="exportCsvButton" type="button" title="仅导出当前类别的可读明细，可直接用 Excel 打开" aria-label="导出当前类别明细为 CSV"><i data-lucide="file-down"></i><span>导出 CSV</span></button>
+            <button class="primary-button" id="addRecordButton" type="button" title="在当前资金类别下新增一条业务记录" aria-label="新增当前类别记录"><i data-lucide="plus"></i><span>新增记录</span></button>
           </div>
         </div>
 
@@ -175,8 +195,8 @@
         <div class="dialog-footer">
           <button class="danger-text-button" id="deleteRecordButton" type="button" hidden><i data-lucide="trash-2"></i><span>删除记录</span></button>
           <div class="footer-spacer"></div>
-          <button class="secondary-button" id="cancelDialogButton" type="button">取消</button>
-          <button class="primary-button" type="submit"><i data-lucide="save"></i><span>保存</span></button>
+          <button class="secondary-button" id="cancelDialogButton" type="button" title="关闭窗口且不保存本次修改">取消</button>
+          <button class="primary-button" type="submit" title="保存记录并立即重新计算"><i data-lucide="save"></i><span>保存</span></button>
         </div>
       </form>
     </dialog>
@@ -184,20 +204,71 @@
     <dialog id="helpDialog" class="help-dialog">
       <div class="dialog-header">
         <div>
-          <span class="eyebrow">口径</span>
-          <h2>计息与填写规则</h2>
+          <span class="eyebrow">指南</span>
+          <h2>操作说明与测算口径</h2>
         </div>
         <button class="icon-button" id="closeHelpButton" type="button" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
       </div>
       <div class="help-content">
-        <dl>
-          <div><dt>计息边界</dt><dd>支付日计息，退款或下游到账抵减日不再计息，区间按 [开始日, 结束日) 计算。</dd></div>
-          <div><dt>竞拍转过户</dt><dd>竞拍保证金在转换日结束，过户保证金在同日开始，不重复计息。</dd></div>
-          <div><dt>下游抵减</dt><dd>仅在同一业务内、上下游资金时间实际重叠时抵减，不跨项目冲抵。</dd></div>
-          <div><dt>分批退款</dt><dd>保证金分批退回时请拆成多条记录，沿用同一业务编号。</dd></div>
-          <div><dt>车款收付</dt><dd>按发生先后填写定金、尾款和其他收付款；20%仅用于校验，利息始终按实际金额计算。</dd></div>
-          <div><dt>数据安全</dt><dd>页面没有后端，填写数据只保存在当前浏览器 localStorage 中。</dd></div>
-        </dl>
+        <section class="help-section">
+          <h3>一、推荐操作顺序</h3>
+          <ol class="help-steps">
+            <li><strong>设置参数：</strong>测算截止日通常填今天或月末，本期开始日填本月第一天，年化资金成本率填公司的实际融资成本。</li>
+            <li><strong>分业务录入：</strong>同一辆车可以分别出现在竞拍保证金、过户保证金和采购待售中，但每类业务要有独立、可追溯的业务编号。</li>
+            <li><strong>填写实际流水：</strong>日期和金额必须成对填写；尚未退款或尚未收款的字段留空，不要填预计日期。</li>
+            <li><strong>纳入测算：</strong>确认记录中的“纳入测算”已开启。关闭时记录仍保留，但不进入汇总、利息和检查结果。</li>
+            <li><strong>检查并备份：</strong>查看“数据检查”并修正问题，完成后导出 JSON 作为完整备份。</li>
+          </ol>
+        </section>
+
+        <section class="help-section">
+          <h3>二、页面按钮怎么用</h3>
+          <div class="help-table-wrap">
+            <table class="help-table">
+              <thead><tr><th>按钮</th><th>作用</th><th>使用时机</th></tr></thead>
+              <tbody>
+                <tr><td><i data-lucide="file-spreadsheet"></i> Excel 模板</td><td>下载离线计算表。</td><td>需要在 Excel 批量整理或留底时使用。</td></tr>
+                <tr><td><i data-lucide="circle-help"></i> 使用说明</td><td>打开当前操作指南和计算口径。</td><td>不确定字段或计算规则时查看。</td></tr>
+                <tr><td><i data-lucide="rotate-ccw"></i> 恢复默认参数</td><td>恢复起止日期、利率、计息基数、定金比例、容差和预警天数。</td><td>参数填乱时使用；不会删除明细。</td></tr>
+                <tr><td>类别页签</td><td>切换三类资金明细或数据检查。</td><td>先选择类别，再新增或查看记录。</td></tr>
+                <tr><td><i data-lucide="plus"></i> 新增记录</td><td>在当前类别新增一笔业务。</td><td>每笔保证金或每台采购车辆分别录入。</td></tr>
+                <tr><td><i data-lucide="pencil"></i> 编辑</td><td>修改该行的日期、金额和业务信息。</td><td>流水更新、退款到账或发现填错时使用。</td></tr>
+                <tr><td><i data-lucide="trash-2"></i> 删除</td><td>永久删除该行记录。</td><td>仅在确认该行不应保留时使用。</td></tr>
+                <tr><td><i data-lucide="upload"></i> 导入 JSON</td><td>恢复完整备份，并替换浏览器中的现有数据。</td><td>换电脑、换浏览器或恢复历史版本时使用。</td></tr>
+                <tr><td><i data-lucide="download"></i> 导出 JSON</td><td>备份全部参数和三类明细。</td><td>每次集中更新后建议导出一份。</td></tr>
+                <tr><td><i data-lucide="file-down"></i> 导出 CSV</td><td>导出当前页签的可读明细。</td><td>需要用 Excel 分析或发送明细时使用。</td></tr>
+                <tr><td>定位记录</td><td>从检查结果跳回问题记录并打开编辑。</td><td>“数据检查”出现问题时使用。</td></tr>
+                <tr><td>保存 / 取消</td><td>保存会立即重算；取消则放弃本次修改。</td><td>完成或放弃表单编辑时使用。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h3>三、三类业务怎么填</h3>
+          <dl class="help-rules">
+            <div><dt>竞拍保证金</dt><dd>我方支付给平台时填写“我方支付”；竞拍失败退款或竞拍成功转为过户保证金时填写“退款 / 转过户”。下游也交保证金时，再填写下游到账和退还。</dd></div>
+            <div><dt>过户保证金</dt><dd>填写我方向上游支付及上游退回的实际日期、金额；下游保证金按实际收到和退还填写。尚未退回时，退款字段留空。</dd></div>
+            <div><dt>采购待售</dt><dd>采购价用于校验，利息按每笔实际付款计算。上游付款和下游收款都必须按发生先后填写，最多各三笔；定金、尾款和其他款项分别占一笔。</dd></div>
+            <div><dt>分批退款</dt><dd>保证金单行按一次完整收付处理。分批收回或分批退还时请拆成多条记录，并沿用同一业务编号以便追溯。</dd></div>
+          </dl>
+        </section>
+
+        <section class="help-section">
+          <h3>四、核心计算口径</h3>
+          <dl class="help-rules">
+            <div><dt>当前净占用</dt><dd>我方截至测算日仍占用的本金减去同一业务内尚在手的下游资金，结果最低为 0，不跨项目冲抵。</dd></div>
+            <div><dt>占用利息</dt><dd>净资金积数 × 年化资金成本率 ÷ 计息基数。累计利息从每笔我方支付日计算；本期利息只计算本期开始日至测算截止日。</dd></div>
+            <div><dt>计息边界</dt><dd>支付日计息，退款或下游资金到账的抵减日不再计息，按 [开始日, 结束日) 计算；未结束的资金计算到测算截止日当天。</dd></div>
+            <div><dt>定金比例</dt><dd>默认 20% 只用于检查首笔定金是否合理，实际利息始终按真实收付款金额和日期计算。</dd></div>
+            <div><dt>PASS / CHECK</dt><dd>PASS 表示纳入测算的记录未发现规则错误；CHECK 表示应先到“数据检查”查看并修正问题。</dd></div>
+          </dl>
+        </section>
+
+        <aside class="help-note">
+          <i data-lucide="shield-check"></i>
+          <div><strong>数据保存在本机</strong><p>页面没有后端，数据只保存在当前浏览器 localStorage。清理浏览器数据、无痕模式结束或更换设备都可能导致数据丢失，请定期导出 JSON。</p></div>
+        </aside>
       </div>
     </dialog>
 

@@ -617,7 +617,9 @@ $("#fileInput").addEventListener("change", () => {
 });
 $("#exportButton").addEventListener("click", exportJson);
 $("#exportCsvButton").addEventListener("click", exportCsv);
-$("#helpButton").addEventListener("click", () => $("#helpDialog").showModal());
+const openHelpDialog = () => $("#helpDialog").showModal();
+$("#helpButton").addEventListener("click", openHelpDialog);
+$("#inlineHelpButton").addEventListener("click", openHelpDialog);
 $("#closeHelpButton").addEventListener("click", () => $("#helpDialog").close());
 $("#confirmCancelButton").addEventListener("click", () => {
   confirmAction = null;
@@ -630,7 +632,7 @@ $("#confirmActionButton").addEventListener("click", () => {
   action?.();
 });
 $("#resetParametersButton").addEventListener("click", () => {
-  showConfirm("恢复默认参数", "只恢复截止日、利率和校验参数，不删除明细数据。", () => {
+  showConfirm("恢复默认参数", "恢复起止日期、利率、计息基数、定金比例、容差和预警天数，不删除明细数据。", () => {
     const defaults = createDefaultState().params;
     state.params = defaults;
     syncParameterInputs();
