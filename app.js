@@ -80,7 +80,11 @@ function loadState() {
       return stored;
     }
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage can be unavailable in hardened privacy modes.
+    }
   }
   return createDefaultState();
 }
@@ -238,9 +242,16 @@ function refreshIcons() {
 }
 
 function saveState(message = "已自动保存") {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  const time = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
-  $("#saveStatus").textContent = `${message} · ${time} · 仅本机`;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const time = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    $("#saveStatus").textContent = `${message} · ${time} · 仅本机`;
+    return true;
+  } catch {
+    $("#saveStatus").textContent = "本机存储失败，请导出 JSON 备份";
+    showToast("浏览器存储空间不足，请立即导出 JSON");
+    return false;
+  }
 }
 
 function showToast(message) {
@@ -310,9 +321,10 @@ function renderSummary() {
 }
 
 function actionButtons(record) {
+  const recordId = escapeHtml(record.id);
   return `<div class="row-actions">
-    <button class="table-icon-button" type="button" data-action="edit" data-id="${record.id}" title="编辑" aria-label="编辑记录"><i data-lucide="pencil"></i></button>
-    <button class="table-icon-button" type="button" data-action="delete" data-id="${record.id}" title="删除" aria-label="删除记录"><i data-lucide="trash-2"></i></button>
+    <button class="table-icon-button" type="button" data-action="edit" data-id="${recordId}" title="编辑" aria-label="编辑记录"><i data-lucide="pencil"></i></button>
+    <button class="table-icon-button" type="button" data-action="delete" data-id="${recordId}" title="删除" aria-label="删除记录"><i data-lucide="trash-2"></i></button>
   </div>`;
 }
 
@@ -437,7 +449,12 @@ function collectFormRecord(type, existingId) {
     for (const field of group.fields) {
       if (field.type === "checkbox") continue;
       const raw = formData.get(field.name);
-      record[field.name] = field.type === "number" ? (raw === "" ? null : Number(raw)) : String(raw ?? "").trim();
+      if (field.type === "number") {
+        const parsed = Number(raw);
+        record[field.name] = raw === "" || !Number.isFinite(parsed) ? null : parsed;
+      } else {
+        record[field.name] = String(raw ?? "").trim();
+      }
     }
   }
   return record;
@@ -481,7 +498,8 @@ function exportJson() {
 }
 
 function csvEscape(value) {
-  const text = String(value ?? "");
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
@@ -511,6 +529,11 @@ function importJson(file) {
       if (imported?.version !== 1 || !imported.params || !imported.records) throw new Error("文件格式不正确");
       for (const type of ["auction", "transfer", "inventory"]) {
         if (!Array.isArray(imported.records[type])) throw new Error(`缺少 ${type} 记录`);
+        imported.records[type] = imported.records[type].map((record) => ({
+          ...record,
+          id: String(record.id || makeId()),
+          include: record.include !== false,
+        }));
       }
       showConfirm("导入数据", "导入将替换当前浏览器内的全部测算数据。", () => {
         state = { ...imported, activeTab: state.activeTab };
