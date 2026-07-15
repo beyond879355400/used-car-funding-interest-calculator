@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="二手车竞拍保证金、过户保证金和采购待售车辆资金占用利息测算工具"
+    />
+    <link rel="icon" href="data:," />
+    <title>二手车资金占用测算</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand-block">
+        <span class="brand-icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+        <div>
+          <h1>二手车资金占用测算</h1>
+          <p id="saveStatus" class="save-status">数据仅保存在本机浏览器</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a
+          class="icon-button"
+          href="./assets/funding-interest-model.xlsx"
+          download
+          title="下载 Excel 模板"
+          aria-label="下载 Excel 模板"
+        ><i data-lucide="file-spreadsheet"></i></a>
+        <button class="icon-button" id="helpButton" type="button" title="测算口径" aria-label="查看测算口径">
+          <i data-lucide="circle-help"></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="parameter-band" aria-labelledby="parameterTitle">
+        <div class="section-heading compact-heading">
+          <div>
+            <span class="eyebrow">参数</span>
+            <h2 id="parameterTitle">测算参数</h2>
+          </div>
+          <button class="icon-button subtle" id="resetParametersButton" type="button" title="恢复默认参数" aria-label="恢复默认参数">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+        <div class="parameter-grid">
+          <label>
+            <span>测算截止日</span>
+            <input id="cutoffDate" type="date" />
+          </label>
+          <label>
+            <span>本期开始日</span>
+            <input id="periodStart" type="date" />
+          </label>
+          <label>
+            <span>年化资金成本率</span>
+            <div class="input-suffix"><input id="annualRate" type="number" min="0" max="100" step="0.01" /><span>%</span></div>
+          </label>
+          <label>
+            <span>计息基数</span>
+            <select id="dayBasis"><option value="365">365天</option><option value="360">360天</option></select>
+          </label>
+          <label>
+            <span>默认定金比例</span>
+            <div class="input-suffix"><input id="depositRatio" type="number" min="0" max="100" step="0.1" /><span>%</span></div>
+          </label>
+          <label>
+            <span>金额校验容差</span>
+            <div class="input-suffix"><input id="tolerance" type="number" min="0" step="0.01" /><span>元</span></div>
+          </label>
+        </div>
+      </section>
+
+      <section class="summary-section" aria-labelledby="summaryTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">总览</span>
+            <h2 id="summaryTitle">资金占用汇总</h2>
+          </div>
+          <span class="model-status" id="modelStatus" data-status="pass">PASS</span>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-item">
+            <div class="kpi-label"><i data-lucide="wallet-cards"></i><span>当前净资金占用</span></div>
+            <strong id="currentNetKpi">¥0.00</strong>
+          </article>
+          <article class="kpi-item">
+            <div class="kpi-label"><i data-lucide="sigma"></i><span>累计占用利息</span></div>
+            <strong id="cumulativeInterestKpi">¥0.00</strong>
+          </article>
+          <article class="kpi-item">
+            <div class="kpi-label"><i data-lucide="calendar-range"></i><span>本期占用利息</span></div>
+            <strong id="periodInterestKpi">¥0.00</strong>
+          </article>
+          <article class="kpi-item risk-item">
+            <div class="kpi-label"><i data-lucide="triangle-alert"></i><span>风险占用 / 待退</span></div>
+            <strong id="riskAmountKpi">¥0.00</strong>
+          </article>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>类别</th>
+                  <th>我方本金</th>
+                  <th>下游资金</th>
+                  <th>净占用</th>
+                  <th>累计利息</th>
+                  <th>本期利息</th>
+                  <th>风险笔数</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+          <div class="category-bars" aria-label="各类资金当前净占用对比">
+            <h3>当前净占用结构</h3>
+            <div id="categoryBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace-section" aria-labelledby="workspaceTitle">
+        <div class="tab-row" role="tablist" aria-label="资金类别">
+          <button class="tab-button active" type="button" role="tab" data-tab="auction" aria-selected="true">竞拍保证金 <span id="auctionCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="transfer" aria-selected="false">过户保证金 <span id="transferCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="inventory" aria-selected="false">采购待售 <span id="inventoryCount">0</span></button>
+          <button class="tab-button" type="button" role="tab" data-tab="checks" aria-selected="false">数据检查 <span id="checkCount">0</span></button>
+        </div>
+
+        <div class="workspace-toolbar">
+          <div>
+            <span class="eyebrow" id="workspaceEyebrow">明细</span>
+            <h2 id="workspaceTitle">竞拍保证金</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button class="secondary-button" id="importButton" type="button"><i data-lucide="upload"></i><span>导入 JSON</span></button>
+            <button class="secondary-button" id="exportButton" type="button"><i data-lucide="download"></i><span>导出 JSON</span></button>
+            <button class="secondary-button" id="exportCsvButton" type="button"><i data-lucide="file-down"></i><span>导出 CSV</span></button>
+            <button class="primary-button" id="addRecordButton" type="button"><i data-lucide="plus"></i><span>新增记录</span></button>
+          </div>
+        </div>
+
+        <div class="data-table-wrap" id="tableWrap">
+          <table class="data-table">
+            <thead id="dataTableHead"></thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <i data-lucide="inbox"></i>
+            <strong>暂无记录</strong>
+            <button class="text-button" id="emptyAddButton" type="button">新增第一条记录</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="recordDialog" class="record-dialog">
+      <form id="recordForm">
+        <div class="dialog-header">
+          <div>
+            <span class="eyebrow" id="dialogEyebrow">明细记录</span>
+            <h2 id="dialogTitle">新增记录</h2>
+          </div>
+          <button class="icon-button" id="closeDialogButton" type="button" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+        </div>
+        <div class="dialog-body" id="recordFormBody"></div>
+        <div class="dialog-footer">
+          <button class="danger-text-button" id="deleteRecordButton" type="button" hidden><i data-lucide="trash-2"></i><span>删除记录</span></button>
+          <div class="footer-spacer"></div>
+          <button class="secondary-button" id="cancelDialogButton" type="button">取消</button>
+          <button class="primary-button" type="submit"><i data-lucide="save"></i><span>保存</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="helpDialog" class="help-dialog">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">口径</span>
+          <h2>计息与填写规则</h2>
+        </div>
+        <button class="icon-button" id="closeHelpButton" type="button" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+      </div>
+      <div class="help-content">
+        <dl>
+          <div><dt>计息边界</dt><dd>支付日计息，退款或下游到账抵减日不再计息，区间按 [开始日, 结束日) 计算。</dd></div>
+          <div><dt>竞拍转过户</dt><dd>竞拍保证金在转换日结束，过户保证金在同日开始，不重复计息。</dd></div>
+          <div><dt>下游抵减</dt><dd>仅在同一业务内、上下游资金时间实际重叠时抵减，不跨项目冲抵。</dd></div>
+          <div><dt>分批退款</dt><dd>保证金分批退回时请拆成多条记录，沿用同一业务编号。</dd></div>
+          <div><dt>车款收付</dt><dd>按发生先后填写定金、尾款和其他收付款；20%仅用于校验，利息始终按实际金额计算。</dd></div>
+          <div><dt>数据安全</dt><dd>页面没有后端，填写数据只保存在当前浏览器 localStorage 中。</dd></div>
+        </dl>
+      </div>
+    </dialog>
+
+    <dialog id="confirmDialog" class="confirm-dialog">
+      <div class="confirm-content">
+        <i data-lucide="triangle-alert"></i>
+        <h2 id="confirmTitle">确认操作</h2>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+          <button class="secondary-button" id="confirmCancelButton" type="button">取消</button>
+          <button class="danger-button" id="confirmActionButton" type="button">确认</button>
+        </div>
+      </div>
+    </dialog>
+
+    <input id="fileInput" type="file" accept="application/json,.json" hidden />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
